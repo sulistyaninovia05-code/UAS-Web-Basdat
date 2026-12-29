@@ -1,0 +1,85 @@
+
+/* Menggunakan desain dasar auth.css */
+@import url("auth.css");
+
+/* REGISTER PAGE */
+
+.auth-container {
+    max-width: 1000px;
+    min-height: 680px;
+}
+
+.auth-form {
+    padding: 35px 55px;
+}
+
+.auth-logo {
+    margin-bottom: 20px;
+}
+
+.auth-form h2 {
+    margin-bottom: 8px;
+}
+
+.auth-description {
+    margin-bottom: 20px;
+}
+
+.auth-form label {
+    margin-bottom: 6px;
+}
+
+.auth-form input {
+    height: 40px;
+    margin-bottom: 14px;
+}
+
+.auth-form form button {
+    margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+    .auth-container {
+        min-height: auto;
+    }
+
+    .auth-form {
+        padding: 30px 25px;
+    }
+}
+
+/* FOTO KHUSUS HALAMAN REGISTER */
+
+.auth-image {
+    background:
+        linear-gradient(
+            rgba(60, 40, 30, 0.10),
+            rgba(60, 40, 30, 0.10)
+        ),
+        url('../images/register.jpg');
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* PESAN REGISTER */
+
+.auth-message {
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+.auth-message.success {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+}
+
+.auth-message.error {
+    background: #fcebea;
+    color: #b23b35;
+    border: 1px solid #f5c6c3;
+}

@@ -1,0 +1,263 @@
+
+/* ===== CATALOG HEADER ===== */
+
+.catalog-header {
+    margin: 25px 7% 40px;
+    padding: 55px 45px;
+    border-radius: 14px;
+    background: linear-gradient(120deg, #f5e9e2, #ead8cf);
+}
+
+.catalog-header-content {
+    max-width: 650px;
+}
+
+.catalog-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    color: #4c382f;
+    margin: 14px 0;
+}
+
+.catalog-header p {
+    font-size: 14px;
+    color: #796960;
+    line-height: 1.8;
+}
+
+/* ===== CATALOG SECTION ===== */
+
+.catalog-section {
+    padding: 0 7% 70px;
+}
+
+.catalog-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.catalog-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    color: #4c382f;
+    margin-top: 8px;
+}
+
+.catalog-info .product-count {
+    background: #f5ebe5;
+    color: #765747;
+    padding: 9px 17px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 600px) {
+    .catalog-header {
+        margin: 20px 5% 30px;
+        padding: 35px 25px;
+    }
+
+    .catalog-header h1 {
+        font-size: 29px;
+    }
+
+    .catalog-section {
+        padding: 0 5% 45px;
+    }
+
+    .catalog-info h2 {
+        font-size: 22px;
+    }
+}
+
+
+
+/* ===== SEARCH & FILTER ===== */
+
+.catalog-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
+    padding: 18px;
+    background: #faf6f1;
+    border: 1px solid #eee5de;
+    border-radius: 12px;
+}
+
+.catalog-filter input,
+.catalog-filter select {
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #e5d9d0;
+    border-radius: 7px;
+    background: white;
+    color: #55453d;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.catalog-filter input {
+    flex: 1;
+    min-width: 150px;
+}
+
+.catalog-filter select {
+    min-width: 180px;
+}
+
+.catalog-filter input:focus,
+.catalog-filter select:focus {
+    border-color: #92705e;
+}
+
+.catalog-filter button {
+    height: 44px;
+    padding: 0 24px;
+    border: none;
+    border-radius: 7px;
+    background: #765747;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.catalog-filter button:hover {
+    background: #4c382f;
+}
+
+.catalog-filter a {
+    color: #8b6b5b;
+    font-size: 13px;
+    text-decoration: none;
+    padding: 10px;
+}
+
+.catalog-filter a:hover {
+    text-decoration: underline;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+    .catalog-filter {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .catalog-filter input,
+    .catalog-filter select {
+        width: 100%;
+    }
+}
+
+
+
+
+
+
+/* ===== DETAIL PRODUK ===== */
+
+.detail-container {
+    max-width: 1100px;
+    margin: 60px auto;
+    padding: 0 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 55px;
+    align-items: center;
+}
+
+.detail-image {
+    height: 520px;
+    background: #f7f1ed;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.detail-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 25px;
+}
+
+.detail-info h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: #4c382f;
+    margin: 15px 0;
+}
+
+.detail-price {
+    font-size: 24px;
+    font-weight: 700;
+    color: #92705e;
+    margin: 20px 0;
+}
+
+.detail-description {
+    color: #887b73;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.detail-stock {
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.detail-options {
+    margin-bottom: 22px;
+}
+
+.detail-options h3 {
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.option-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.option-list span {
+    border: 1px solid #e5d9d0;
+    padding: 9px 17px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.back-link {
+    display: block;
+    margin-top: 20px;
+    color: #765747;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .detail-container {
+        grid-template-columns: 1fr;
+        margin: 30px auto;
+        gap: 25px;
+    }
+
+    .detail-image {
+        height: 350px;
+    }
+
+    .detail-info h1 {
+        font-size: 28px;
+    }
+}
