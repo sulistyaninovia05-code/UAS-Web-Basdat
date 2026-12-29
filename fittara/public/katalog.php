@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -25,10 +26,47 @@ if ($search !== '') {
 
 if ($categoryId !== '' && preg_match('/^[a-f0-9]{24}$/i', $categoryId)) {
     $filter['category_id'] = new MongoDB\BSON\ObjectId($categoryId);
+} else {
+    $categoryId = '';
 }
 
-$productList = $products->find($filter);
-$categoryList = $categories->find(['is_active' => true]);
+// Ambil kategori aktif
+$categoryList = $categories->find(
+    ['is_active' => true],
+    ['sort' => ['name' => 1]]
+)->toArray();
+
+// Ambil produk berdasarkan kategori
+$groupedProducts = [];
+$totalProducts = 0;
+
+foreach ($categoryList as $category) {
+
+    // Jika pengguna memilih kategori tertentu
+    if (
+        $categoryId !== '' &&
+        (string) $category['_id'] !== $categoryId
+    ) {
+        continue;
+    }
+
+    $categoryFilter = $filter;
+    $categoryFilter['category_id'] = $category['_id'];
+
+    $categoryProducts = $products->find(
+        $categoryFilter,
+        ['sort' => ['name' => 1]]
+    )->toArray();
+
+    if (count($categoryProducts) > 0) {
+        $groupedProducts[] = [
+            'category' => $category,
+            'products' => $categoryProducts
+        ];
+
+        $totalProducts += count($categoryProducts);
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -55,7 +93,9 @@ $categoryList = $categories->find(['is_active' => true]);
     </nav>
 
     <div class="nav-actions">
-        <span>Halo, <?= htmlspecialchars($_SESSION['name'] ?? 'Pelanggan') ?></span>
+        <span>
+            Halo, <?= htmlspecialchars($_SESSION['name'] ?? 'Pelanggan') ?>
+        </span>
         <a href="logout.php">Keluar</a>
     </div>
 
@@ -74,105 +114,161 @@ $categoryList = $categories->find(['is_active' => true]);
 
 <section class="catalog-section">
 
-<form method="GET" class="catalog-filter">
+    <form method="GET" class="catalog-filter">
 
-    <input
-        type="text"
-        name="search"
-        placeholder="Cari produk..."
-        value="<?= htmlspecialchars($search) ?>"
-    >
+        <input
+            type="text"
+            name="search"
+            placeholder="Cari produk..."
+            value="<?= htmlspecialchars($search) ?>"
+        >
 
-    <select name="category">
-        <option value="">Semua Kategori</option>
+        <button type="submit">Cari Produk</button>
+
+        <a href="katalog.php">Reset</a>
+
+    </form>
+
+
+<div class="category-navigation">
+
+    <span>Jelajahi Kategori</span>
+
+    <div class="category-menu">
+
+        <a href="katalog.php"
+           class="<?= $categoryId === '' ? 'active' : '' ?>">
+            Semua
+        </a>
 
         <?php foreach ($categoryList as $category): ?>
-            <option
-                value="<?= $category['_id'] ?>"
-                <?= $categoryId === (string) $category['_id'] ? 'selected' : '' ?>
+
+            <a
+                href="katalog.php?category=<?= urlencode((string) $category['_id']) ?>"
+                class="<?= $categoryId === (string) $category['_id'] ? 'active' : '' ?>"
             >
                 <?= htmlspecialchars($category['name']) ?>
-            </option>
+            </a>
+
         <?php endforeach; ?>
-    </select>
 
-    <button type="submit">Cari Produk</button>
+    </div>
 
-    <a href="katalog.php">Reset</a>
-
-</form>
+</div>
 
 
     <div class="catalog-info">
-    <div>
-        <span class="eyebrow">PILIHAN TERBAIK</span>
-        <h2>Koleksi FITTARA</h2>
+        <div>
+            <span class="eyebrow">PILIHAN TERBAIK</span>
+            <h2>Koleksi FITTARA</h2>
+        </div>
+
+        <span class="product-count">
+            <?= $totalProducts ?> Produk
+        </span>
     </div>
 
-    <span class="product-count">
-        <?= $products->countDocuments([
-            'is_active' => true,
-            'is_deleted' => false
-        ]) ?> Produk
-    </span>
-</div>
+    <?php if ($totalProducts > 0): ?>
 
-    <div class="product-grid">
+        <?php foreach ($groupedProducts as $group): ?>
 
-        <?php foreach ($productList as $product): ?>
+            <section class="category-product-section">
 
-            <article class="product-card">
+                <div class="category-product-heading">
 
-                <div class="product-image">
-
-                    <?php
-                    $imageName = basename($product['image'] ?? '');
-                    $imagePath = __DIR__ . '/images/' . $imageName;
-                    ?>
-
-                    <?php if ($imageName !== '' && is_file($imagePath)): ?>
-                        <img
-                            src="images/<?= htmlspecialchars($imageName) ?>"
-                            alt="<?= htmlspecialchars($product['name']) ?>"
-                        >
-                    <?php else: ?>
-                        <div class="image-placeholder">
-                            <span>FITTARA</span>
-                        </div>
-                    <?php endif; ?>
-
-                </div>
-
-                <div class="product-info">
-
-                    <h3><?= htmlspecialchars($product['name']) ?></h3>
-
-                    <p class="product-description">
-                        <?= htmlspecialchars($product['description']) ?>
-                    </p>
-
-                    <div class="product-bottom">
-                        <strong>
-                            Rp <?= number_format($product['price'], 0, ',', '.') ?>
-                        </strong>
-
-                        <span>Stok: <?= (int) $product['stock'] ?></span>
+                    <div>
+                        <span class="eyebrow">FITTARA COLLECTION</span>
+                        <h2>
+                            <?= htmlspecialchars($group['category']['name']) ?>
+                        </h2>
                     </div>
 
-                    <a
-    href="detail_produk.php?id=<?= urlencode((string) $product['_id']) ?>"
-    class="btn-detail"
->
-    Lihat Detail
-</a>
+                    <span class="category-total">
+                        <?= count($group['products']) ?> Produk
+                    </span>
 
                 </div>
 
-            </article>
+                <div class="product-grid">
+
+                    <?php foreach ($group['products'] as $product): ?>
+
+                        <article class="product-card">
+
+                            <div class="product-image">
+
+                                <?php
+                                $imageName = basename($product['image'] ?? '');
+                                $imagePath = __DIR__ . '/images/' . $imageName;
+                                ?>
+
+                                <?php if ($imageName !== '' && is_file($imagePath)): ?>
+
+                                    <img
+                                        src="images/<?= htmlspecialchars($imageName) ?>"
+                                        alt="<?= htmlspecialchars($product['name']) ?>"
+                                    >
+
+                                <?php else: ?>
+
+                                    <div class="image-placeholder">
+                                        <span>FITTARA</span>
+                                    </div>
+
+                                <?php endif; ?>
+
+                            </div>
+
+                            <div class="product-info">
+
+                                <h3>
+                                    <?= htmlspecialchars($product['name']) ?>
+                                </h3>
+
+                                <p class="product-description">
+                                    <?= htmlspecialchars($product['description'] ?? '') ?>
+                                </p>
+
+                                <div class="product-bottom">
+
+                                    <strong>
+                                        Rp <?= number_format($product['price'], 0, ',', '.') ?>
+                                    </strong>
+
+                                    <span>
+                                        Stok: <?= (int) $product['stock'] ?>
+                                    </span>
+
+                                </div>
+
+                                <a
+                                    href="detail_produk.php?id=<?= urlencode((string) $product['_id']) ?>"
+                                    class="btn-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            </section>
 
         <?php endforeach; ?>
 
-    </div>
+    <?php else: ?>
+
+        <div class="empty-products">
+            <h3>Produk tidak ditemukan</h3>
+            <p>Coba gunakan kata kunci atau kategori lainnya.</p>
+            <a href="katalog.php">Lihat Semua Produk</a>
+        </div>
+
+    <?php endif; ?>
 
 </section>
 
