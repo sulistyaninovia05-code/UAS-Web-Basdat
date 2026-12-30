@@ -123,3 +123,222 @@
         text-align: right;
     }
 }
+
+
+
+/* ===== CART QUANTITY ===== */
+
+.cart-quantity-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.cart-quantity-form label {
+    font-size: 12px;
+    color: #765747;
+}
+
+.quantity-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #e5d9d0;
+    background: #faf6f1;
+    color: #765747;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.quantity-input {
+    width: 45px;
+    height: 30px;
+    text-align: center;
+    border: 1px solid #e5d9d0;
+    border-radius: 5px;
+}
+
+.update-cart-btn {
+    border: none;
+    background: #f0e5dc;
+    color: #765747;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.update-cart-btn:hover {
+    background: #e6d4c8;
+}
+
+.cart-product-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 35px;
+}
+
+.remove-cart-btn {
+    border: none;
+    background: transparent;
+    color: #a45e55;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 12px;
+}
+
+.cart-alert {
+    padding: 12px;
+    background: #fbe9e7;
+    color: #a33c32;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+/* ===== CART SUMMARY ===== */
+
+.cart-summary {
+    margin-top: 25px;
+    padding: 25px;
+    background: #faf6f1;
+    border-radius: 12px;
+}
+
+.cart-summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    color: #4c382f;
+}
+
+.cart-summary-total strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: #765747;
+}
+
+.continue-shopping,
+.checkout-btn {
+    display: inline-block;
+    padding: 13px 20px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.continue-shopping {
+    color: #765747;
+    border: 1px solid #765747;
+    margin-right: 10px;
+}
+
+.checkout-btn {
+    background: #765747;
+    color: #fff;
+}
+
+.checkout-btn:hover {
+    background: #4c382f;
+}
+
+@media (max-width: 600px) {
+    .cart-product-actions {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .cart-summary-total {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .continue-shopping,
+    .checkout-btn {
+        display: block;
+        text-align: center;
+        margin: 10px 0;
+    }
+}
+
+
+
+/* ===== FITTARA CART BUTTONS ===== */
+
+.quantity-btn {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e5d9d0;
+    border-radius: 7px;
+    background: #faf6f1;
+    color: #765747;
+    font-size: 19px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.quantity-btn:hover {
+    background: #765747;
+    color: white;
+}
+
+.quantity-input {
+    width: 48px;
+    height: 34px;
+    text-align: center;
+    border: 1px solid #e5d9d0;
+    border-radius: 7px;
+    color: #4c382f;
+    font-weight: 600;
+}
+
+.update-cart-btn {
+    padding: 9px 15px;
+    background: #f0e5dc;
+    color: #765747;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.update-cart-btn:hover {
+    background: #765747;
+    color: white;
+}
+
+/* DELETE BUTTON */
+
+.remove-cart-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border: 1px solid #efd8d5;
+    border-radius: 7px;
+    background: #fff5f3;
+    color: #a45e55;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.remove-cart-btn:hover {
+    background: #a45e55;
+    color: white;
+    border-color: #a45e55;
+}
+
+.remove-icon {
+    font-size: 18px;
+    line-height: 1;
+}

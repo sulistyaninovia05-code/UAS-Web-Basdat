@@ -11,11 +11,67 @@ require_once __DIR__ . '/../config/database.php';
 
 $userId = new MongoDB\BSON\ObjectId($_SESSION['user_id']);
 
-$cart = $carts->findOne([
-    'user_id' => $userId
-]);
+$cart = $carts->findOne(['user_id' => $userId]);
 
-$cartItems = $cart['items'] ?? [];
+$cartItems = isset($cart['items'])
+    ? array_values((array) $cart['items'])
+    : [];
+
+// PROSES UBAH JUMLAH DAN HAPUS PRODUK
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $action = $_POST['action'] ?? '';
+    $index = filter_var($_POST['index'] ?? '', FILTER_VALIDATE_INT);
+
+    if ($index !== false && isset($cartItems[$index])) {
+
+        if ($action === 'remove') {
+
+            unset($cartItems[$index]);
+            $cartItems = array_values($cartItems);
+
+        } elseif ($action === 'update') {
+
+            $quantity = filter_var(
+                $_POST['quantity'] ?? '',
+                FILTER_VALIDATE_INT
+            );
+
+            $item = $cartItems[$index];
+
+            $product = $products->findOne([
+                '_id' => $item['product_id'],
+                'is_active' => true,
+                'is_deleted' => false
+            ]);
+
+            if (
+                $quantity !== false &&
+                $quantity >= 1 &&
+                $product &&
+                $quantity <= (int) $product['stock']
+            ) {
+                $cartItems[$index]['quantity'] = $quantity;
+            } else {
+                $_SESSION['cart_error'] =
+                    'Jumlah tidak valid atau melebihi stok tersedia.';
+            }
+        }
+
+        $carts->updateOne(
+            ['user_id' => $userId],
+            [
+                '$set' => [
+                    'items' => $cartItems,
+                    'updated_at' => new MongoDB\BSON\UTCDateTime()
+                ]
+            ]
+        );
+    }
+
+    header('Location: keranjang.php');
+    exit;
+}
 
 $total = 0;
 ?>
@@ -28,10 +84,11 @@ $total = 0;
 
     <title>Keranjang Belanja | FITTARA</title>
 
-<link rel="stylesheet" href="css/home.css">
-<link rel="stylesheet" href="css/products.css">
-<link rel="stylesheet" href="css/cart.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/cart.css">
 </head>
+
 <body>
 
 <header class="navbar">
@@ -57,10 +114,7 @@ $total = 0;
     <div class="catalog-header-content">
         <span class="eyebrow">YOUR SHOPPING CART</span>
         <h1>Keranjang Belanja</h1>
-        <p>
-            Periksa kembali koleksi fashion pilihanmu
-            sebelum melanjutkan pembelian.
-        </p>
+        <p>Periksa kembali koleksi fashion pilihanmu sebelum melanjutkan pembelian.</p>
     </div>
 </section>
 
@@ -73,6 +127,13 @@ $total = 0;
         </div>
     </div>
 
+    <?php if (isset($_SESSION['cart_error'])): ?>
+        <p class="cart-alert">
+            <?= htmlspecialchars($_SESSION['cart_error']) ?>
+        </p>
+        <?php unset($_SESSION['cart_error']); ?>
+    <?php endif; ?>
+
     <?php if (empty($cartItems)): ?>
 
         <div class="empty-products">
@@ -83,72 +144,151 @@ $total = 0;
 
     <?php else: ?>
 
-        <?php foreach ($cartItems as $item): ?>
+        <?php foreach ($cartItems as $index => $item): ?>
 
             <?php
-            $subtotal = (float) $item['price'] * (int) $item['quantity'];
+            $price = (float) $item['price'];
+            $quantity = (int) $item['quantity'];
+            $subtotal = $price * $quantity;
             $total += $subtotal;
+
+            $imageName = basename($item['image'] ?? '');
+            $imagePath = __DIR__ . '/images/' . $imageName;
             ?>
 
-           
-<div class="cart-item">
+            <div class="cart-item">
 
-    <div class="cart-product-image">
-        <?php
-        $cartImage = basename($item['image'] ?? '');
-        $cartImagePath = __DIR__ . '/images/' . $cartImage;
-        ?>
+                <div class="cart-product-image">
 
-        <?php if ($cartImage !== '' && is_file($cartImagePath)): ?>
-            <img
-                src="images/<?= htmlspecialchars($cartImage) ?>"
-                alt="<?= htmlspecialchars($item['name']) ?>"
-            >
-        <?php else: ?>
-            <div class="image-placeholder">FITTARA</div>
-        <?php endif; ?>
-    </div>
+                    <?php if ($imageName !== '' && is_file($imagePath)): ?>
+                        <img
+                            src="images/<?= htmlspecialchars($imageName) ?>"
+                            alt="<?= htmlspecialchars($item['name']) ?>"
+                        >
+                    <?php else: ?>
+                        <div class="image-placeholder">FITTARA</div>
+                    <?php endif; ?>
 
-    <div class="cart-product-info">
+                </div>
 
-        <h3><?= htmlspecialchars($item['name']) ?></h3>
+                <div class="cart-product-info">
 
-        <p>
-            Ukuran: <?= htmlspecialchars($item['size']) ?>
-        </p>
+                    <h3><?= htmlspecialchars($item['name']) ?></h3>
 
-        <p>
-            Warna: <?= htmlspecialchars($item['color']) ?>
-        </p>
+                    <p>
+                        Ukuran: <?= htmlspecialchars($item['size']) ?>
+                    </p>
 
-        <span class="cart-quantity">
-            Jumlah: <?= (int) $item['quantity'] ?>
-        </span>
+                    <p>
+                        Warna: <?= htmlspecialchars($item['color']) ?>
+                    </p>
 
-        <strong>
-            Rp <?= number_format($item['price'], 0, ',', '.') ?>
-        </strong>
+                    <strong>
+                        Rp <?= number_format($price, 0, ',', '.') ?>
+                    </strong>
 
-    </div>
+                    <form method="POST" class="cart-quantity-form">
 
-    <div class="cart-product-subtotal">
-        Rp <?= number_format($subtotal, 0, ',', '.') ?>
-    </div>
+                        <input type="hidden" name="index" value="<?= $index ?>">
+                        <input type="hidden" name="action" value="update">
 
-</div>
+                        <label>Jumlah:</label>
 
+                        <button
+                            type="button"
+                            class="quantity-btn"
+                            onclick="changeQuantity(this, -1)"
+                        >−</button>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            value="<?= $quantity ?>"
+                            min="1"
+                            max="99"
+                            class="quantity-input"
+                        >
+
+                        <button
+                            type="button"
+                            class="quantity-btn"
+                            onclick="changeQuantity(this, 1)"
+                        >+</button>
+
+                        <button type="submit" class="update-cart-btn">
+                            Perbarui
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="cart-product-actions">
+
+                    <strong class="cart-product-subtotal">
+                        Rp <?= number_format($subtotal, 0, ',', '.') ?>
+                    </strong>
+
+                    <form method="POST"
+                          onsubmit="return confirm('Hapus produk ini dari keranjang?')">
+
+                        <input type="hidden" name="index" value="<?= $index ?>">
+                        <input type="hidden" name="action" value="remove">
+
+                        <button type="submit" class="remove-cart-btn">
+    <span class="remove-icon">×</span>
+    Hapus Produk
+</button>
+                    </form>
+
+                </div>
+
+            </div>
 
         <?php endforeach; ?>
 
-        <div class="cart-total">
-            <h3>
-                Total: Rp <?= number_format($total, 0, ',', '.') ?>
-            </h3>
+        <div class="cart-summary">
+
+            <div class="cart-summary-total">
+                <span>Total Belanja</span>
+
+                <strong>
+                    Rp <?= number_format($total, 0, ',', '.') ?>
+                </strong>
+            </div>
+
+            <a href="katalog.php" class="continue-shopping">
+                ← Lanjut Belanja
+            </a>
+
+            <a href="checkout.php" class="checkout-btn">
+                Lanjutkan Checkout →
+            </a>
+
         </div>
 
     <?php endif; ?>
 
 </section>
+
+<script>
+
+function changeQuantity(button, amount) {
+    const form = button.closest('.cart-quantity-form');
+    const input = form.querySelector('.quantity-input');
+
+    const current = parseInt(input.value) || 1;
+    const maximum = parseInt(input.max) || 99;
+
+    const next = Math.max(1, Math.min(maximum, current + amount));
+
+    if (next !== current) {
+        input.value = next;
+        form.requestSubmit();
+    }
+}
+
+</script>
 
 </body>
 </html>
