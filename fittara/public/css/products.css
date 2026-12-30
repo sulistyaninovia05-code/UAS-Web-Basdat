@@ -356,3 +356,49 @@
     }
 }
 
+
+
+/* ===== DETAIL PRODUCT FORM ===== */
+
+.detail-options select,
+.detail-options input {
+    width: 100%;
+    max-width: 250px;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #e5d9d0;
+    border-radius: 7px;
+    background: #fff;
+    color: #55453d;
+    font-family: inherit;
+    outline: none;
+}
+
+.detail-options select:focus,
+.detail-options input:focus {
+    border-color: #92705e;
+}
+
+.detail-info form .btn-detail {
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.detail-info form .btn-detail:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cart-message {
+    padding: 12px;
+    border-radius: 7px;
+    margin: 15px 0;
+    font-size: 13px;
+}
+
+.cart-message.error {
+    background: #fbe9e7;
+    color: #a33c32;
+}
+

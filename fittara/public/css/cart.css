@@ -1,0 +1,125 @@
+
+/* ===================================
+   FITTARA - SHOPPING CART
+=================================== */
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 22px;
+    margin-bottom: 18px;
+    background: #fff;
+    border: 1px solid #eee5de;
+    border-radius: 12px;
+    transition: box-shadow 0.3s ease;
+}
+
+.cart-item:hover {
+    box-shadow: 0 8px 22px rgba(76, 56, 47, 0.08);
+}
+
+/* PRODUCT IMAGE */
+
+.cart-product-image {
+    width: 125px;
+    height: 145px;
+    flex-shrink: 0;
+    background: #f8f3ef;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cart-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+}
+
+/* PRODUCT INFORMATION */
+
+.cart-product-info {
+    flex: 1;
+}
+
+.cart-product-info h3 {
+    color: #4c382f;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.cart-product-info p {
+    color: #89796f;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.cart-product-info strong {
+    display: block;
+    color: #765747;
+    margin-top: 12px;
+}
+
+.cart-quantity {
+    display: inline-block;
+    padding: 7px 13px;
+    margin-top: 8px;
+    border-radius: 20px;
+    background: #f5ebe5;
+    color: #765747;
+    font-size: 12px;
+}
+
+/* SUBTOTAL */
+
+.cart-product-subtotal {
+    color: #765747;
+    font-weight: 700;
+    white-space: nowrap;
+    font-size: 15px;
+}
+
+/* TOTAL */
+
+.cart-total {
+    display: flex;
+    justify-content: flex-end;
+    padding: 25px;
+    margin-top: 25px;
+    background: #faf6f1;
+    border-radius: 12px;
+    color: #4c382f;
+}
+
+.cart-total h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .cart-item {
+        gap: 14px;
+        padding: 13px;
+        flex-wrap: wrap;
+    }
+
+    .cart-product-image {
+        width: 95px;
+        height: 115px;
+    }
+
+    .cart-product-info h3 {
+        font-size: 15px;
+    }
+
+    .cart-product-subtotal {
+        width: 100%;
+        text-align: right;
+    }
+}
