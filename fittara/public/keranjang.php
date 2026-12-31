@@ -1,5 +1,6 @@
 
 <?php
+require_once __DIR__ . '/../vendor/autoload.php';
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -171,6 +172,17 @@ $total = 0;
 
                 </div>
 
+                <label class="cart-select">
+    <input
+        type="checkbox"
+        name="selected[]"
+        value="<?= $index ?>"
+        form="checkoutSelection"
+        checked
+    >
+    Pilih untuk checkout
+</label>
+
                 <div class="cart-product-info">
 
                     <h3><?= htmlspecialchars($item['name']) ?></h3>
@@ -247,6 +259,26 @@ $total = 0;
 
         <?php endforeach; ?>
 
+
+<form
+    id="checkoutSelection"
+    action="checkout.php"
+    method="POST"
+></form>
+
+<div class="cart-selection-action">
+    <p>Pilih produk yang ingin kamu checkout.</p>
+
+    <button
+        type="submit"
+        form="checkoutSelection"
+        class="checkout-btn"
+    >
+        Checkout Produk Dipilih →
+    </button>
+</div>
+
+
         <div class="cart-summary">
 
             <div class="cart-summary-total">
@@ -259,11 +291,7 @@ $total = 0;
 
             <a href="katalog.php" class="continue-shopping">
                 ← Lanjut Belanja
-            </a>
-
-            <a href="checkout.php" class="checkout-btn">
-                Lanjutkan Checkout →
-            </a>
+                    </a>
 
         </div>
 

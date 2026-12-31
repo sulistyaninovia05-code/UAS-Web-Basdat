@@ -1,5 +1,9 @@
-
 <?php
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+session_start();
+
 require_once __DIR__ . '/../config/database.php';
 
 $productList = $products->find([
@@ -10,6 +14,7 @@ $productList = $products->find([
 $categoryList = $categories->find([
     'is_active' => true
 ]);
+
 ?>
 
 <!DOCTYPE html>
@@ -35,11 +40,42 @@ $categoryList = $categories->find([
         <a href="#tentang">Tentang Kami</a>
     </nav>
 
-    <div class="nav-actions">
+   <div class="nav-actions">
+
+    <?php if (isset($_SESSION['user_id'])): ?>
+
+        <span>
+            Halo, <?= htmlspecialchars($_SESSION['name']) ?>
+        </span>
+
+        <?php if ($_SESSION['role'] === 'admin'): ?>
+
+            <a href="admin/dashboard.php">
+                Dashboard Admin
+            </a>
+
+        <?php else: ?>
+
+            <a href="katalog.php">
+                Katalog
+            </a>
+
+            <a href="keranjang.php" class="cart-icon">
+                ♡
+            </a>
+
+        <?php endif; ?>
+
+        <a href="logout.php">Keluar</a>
+
+    <?php else: ?>
+
         <a href="login.php">Masuk</a>
         <a href="register.php">Daftar</a>
-        <a href="cart.php" class="cart-icon">♡</a>
-    </div>
+
+    <?php endif; ?>
+
+</div>
 </header>
 
 <!-- HERO SECTION -->

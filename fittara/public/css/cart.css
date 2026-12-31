@@ -342,3 +342,46 @@
     font-size: 18px;
     line-height: 1;
 }
+
+
+
+/* ===== SELECT PRODUCT FOR CHECKOUT ===== */
+
+.cart-select {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #765747;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.cart-select input {
+    width: 17px;
+    height: 17px;
+    accent-color: #765747;
+    cursor: pointer;
+}
+
+.cart-selection-action {
+    margin-top: 20px;
+    padding: 20px;
+    background: #faf6f1;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.cart-selection-action p {
+    color: #765747;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .cart-selection-action {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

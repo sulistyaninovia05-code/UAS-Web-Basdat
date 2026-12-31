@@ -1,7 +1,23 @@
 <?php
+
+require_once __DIR__ . '/../../vendor/autoload.php';
+
 session_start();
 
+// Pastikan pengguna sudah login
+if (!isset($_SESSION['user_id'])) {
+    header('Location: ../login.php');
+    exit;
+}
+
+// Pastikan hanya admin yang bisa masuk
+if (($_SESSION['role'] ?? '') !== 'admin') {
+    header('Location: ../katalog.php');
+    exit;
+}
+
 $halaman = "dashboard";
+
 ?>
 
 <!DOCTYPE html>
