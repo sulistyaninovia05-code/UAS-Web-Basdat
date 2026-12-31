@@ -213,9 +213,18 @@ if (
             }
 
             // STATUS PESANAN
-            $status = $paymentMethod === 'Transfer Bank'
-                ? 'Menunggu Pembayaran'
-                : 'Menunggu Konfirmasi';
+            
+           if ($paymentMethod === 'Transfer Bank') {
+
+    $status = 'Menunggu Pembayaran';
+    $paymentStatus = 'Belum Dibayar';
+
+} else {
+
+    $status = 'Menunggu Konfirmasi';
+    $paymentStatus = 'Belum Dibayar';
+
+}
 
             // SIMPAN PESANAN KE MONGODB
             $resultOrder = $orders->insertOne([
@@ -230,13 +239,13 @@ if (
                     'phone' => $phone,
                     'address' => $address
                 ],
+'payment_method' => $paymentMethod,
 
-                'payment_method' => $paymentMethod,
+'payment_status' => $paymentStatus,
 
-                'status' => $status,
+'status' => $status,
 
-                'created_at' =>
-                    new MongoDB\BSON\UTCDateTime(),
+'created_at' => new MongoDB\BSON\UTCDateTime(),
 
                 'updated_at' =>
                     new MongoDB\BSON\UTCDateTime()

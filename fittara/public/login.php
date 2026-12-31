@@ -86,8 +86,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['email'] = $user['email'];
                     $_SESSION['role'] = 'admin';
 
-                    header('Location: admin/dashboard.php');
-                    exit;
+                   header('Location: admin.php');
+exit;
                 }
 
             }

@@ -1,222 +1,203 @@
+
 <?php
 session_start();
 
-$halaman = "produk";
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+if (($_SESSION['role'] ?? '') !== 'admin') {
+    header('Location: katalog.php');
+    exit;
+}
+
+require_once __DIR__ . '/../config/database.php';
+
+use MongoDB\BSON\ObjectId;
+
+// Ambil seluruh kategori
+$categoryList = $categories->find(
+    [],
+    ['sort' => ['name' => 1]]
+)->toArray();
+
+// Siapkan daftar nama kategori berdasarkan ID
+$categoryNames = [];
+
+foreach ($categoryList as $category) {
+    $categoryNames[(string) $category['_id']] =
+        $category['name'] ?? '-';
+}
+
+// Ambil produk yang belum dihapus
+$productList = $products->find(
+    ['is_deleted' => false],
+    ['sort' => ['name' => 1]]
+)->toArray();
+function rupiah($angka)
+{
+    return 'Rp ' . number_format(
+        (float) $angka,
+        0,
+        ',',
+        '.'
+    );
+}
+
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Data Produk | FITTARA</title>
 
-    <link rel="stylesheet" href="admin.css">
-
+    <link rel="stylesheet" href="css/admin.css">
 </head>
 
 <body>
 
     <?php include 'sidebar.php'; ?>
 
-
     <main class="main-content">
 
         <div class="topbar">
 
             <div>
-
-                <p class="breadcrumb">
-                    ADMIN / DATA PRODUK
-                </p>
+                <p class="breadcrumb">ADMIN / DATA PRODUK</p>
 
                 <h1>Data Produk</h1>
 
                 <p class="subtitle">
                     Kelola koleksi pakaian FITTARA.
                 </p>
-
             </div>
 
-
-            <a href="tambah-produk.php"
-               class="btn-primary">
-
+            <a href="tambah-produk.php" class="btn-primary">
                 + Tambah Produk
-
             </a>
 
         </div>
-
 
         <div class="panel">
 
             <div class="panel-heading">
 
                 <div>
-
                     <h3>Daftar Produk</h3>
 
-                    <p>Seluruh koleksi pakaian</p>
-
+                    <p>
+                        Total <?= count($productList) ?> produk
+                        dalam koleksi FITTARA.
+                    </p>
                 </div>
 
             </div>
 
-
             <table>
 
                 <thead>
-
                     <tr>
-
                         <th>No</th>
                         <th>Nama Produk</th>
                         <th>Kategori</th>
                         <th>Harga</th>
                         <th>Stok</th>
+                        <th>Status</th>
                         <th>Aksi</th>
-
                     </tr>
-
                 </thead>
-
 
                 <tbody>
 
-                    <tr>
+                    <?php if (count($productList) > 0): ?>
 
-                        <td>1</td>
+                        <?php $no = 1; ?>
 
-                        <td>Blouse Casual</td>
+                        <?php foreach ($productList as $product): ?>
 
-                        <td>Blouse</td>
+                            <?php
+                            $id = (string) $product['_id'];
 
-                        <td>Rp 189.000</td>
+                            $categoryId = isset($product['category_id'])
+                                ? (string) $product['category_id']
+                                : '';
 
-                        <td>20</td>
+                            $categoryName = $categoryNames[$categoryId] ?? '-';
 
-                        <td>
+                            $isActive = $product['is_active'] ?? false;
+                            ?>
 
-                            <a href="edit-produk.php?id=1"
-                               class="btn-edit">
+                            <tr>
 
-                                Edit
+                                <td><?= $no++ ?></td>
 
-                            </a>
+                                <td>
+                                    <strong>
+                                        <?= htmlspecialchars($product['name'] ?? '-') ?>
+                                    </strong>
+                                </td>
 
-                            <a href="hapus-produk.php?id=1"
-                               class="btn-delete">
+                                <td>
+                                    <?= htmlspecialchars($categoryName) ?>
+                                </td>
 
-                                Hapus
+                                <td>
+                                    <?= rupiah($product['price'] ?? 0) ?>
+                                </td>
 
-                            </a>
+                                <td>
+                                    <?= (int) ($product['stock'] ?? 0) ?>
+                                </td>
 
-                        </td>
+                                <td>
+                                    <?php if ($isActive): ?>
+                                        <span class="status selesai">Aktif</span>
+                                    <?php else: ?>
+                                        <span class="status pending">Nonaktif</span>
+                                    <?php endif; ?>
+                                </td>
 
-                    </tr>
+                                <td>
 
+                                    <a
+                                        href="edit-produk.php?id=<?= urlencode($id) ?>"
+                                        class="btn-edit">
+                                        Edit
+                                    </a>
 
-                    <tr>
+                                    <form action="hapus-produk.php" method="POST"
+      style="display:inline;"
+      onsubmit="return confirm('Yakin ingin menghapus produk ini?')">
 
-                        <td>2</td>
+    <input type="hidden" name="id"
+           value="<?= htmlspecialchars($id) ?>">
 
-                        <td>Kemeja Oversize</td>
+    <button type="submit" class="btn-delete">
+        Hapus
+    </button>
 
-                        <td>Kemeja</td>
+</form>
 
-                        <td>Rp 219.000</td>
+                                </td>
 
-                        <td>15</td>
+                            </tr>
 
-                        <td>
+                        <?php endforeach; ?>
 
-                            <a href="edit-produk.php?id=2"
-                               class="btn-edit">
+                    <?php else: ?>
 
-                                Edit
+                        <tr>
+                            <td colspan="7" style="text-align:center; padding:35px;">
+                                Belum ada produk dalam database.
+                            </td>
+                        </tr>
 
-                            </a>
-
-                            <a href="hapus-produk.php?id=2"
-                               class="btn-delete">
-
-                                Hapus
-
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>3</td>
-
-                        <td>Tunik Elegant</td>
-
-                        <td>Tunik</td>
-
-                        <td>Rp 249.000</td>
-
-                        <td>8</td>
-
-                        <td>
-
-                            <a href="edit-produk.php?id=3"
-                               class="btn-edit">
-
-                                Edit
-
-                            </a>
-
-                            <a href="hapus-produk.php?id=3"
-                               class="btn-delete">
-
-                                Hapus
-
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>4</td>
-
-                        <td>Sweater Knit</td>
-
-                        <td>Sweater</td>
-
-                        <td>Rp 199.000</td>
-
-                        <td>12</td>
-
-                        <td>
-
-                            <a href="edit-produk.php?id=4"
-                               class="btn-edit">
-
-                                Edit
-
-                            </a>
-
-                            <a href="hapus-produk.php?id=4"
-                               class="btn-delete">
-
-                                Hapus
-
-                            </a>
-
-                        </td>
-
-                    </tr>
-
+                    <?php endif; ?>
 
                 </tbody>
 
