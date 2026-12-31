@@ -1,0 +1,845 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+
+/* =========================
+   WARNA UTAMA FITTARA
+========================= */
+
+:root {
+
+    --dark-brown: #4B2E24;
+    --mocha: #795548;
+    --soft-brown: #B28B70;
+    --beige: #E9DCCB;
+    --cream: #FAF7F2;
+    --white: #FFFFFF;
+
+    --text: #49362E;
+    --muted: #8D7B70;
+    --border: #EDE5DB;
+
+}
+
+
+/* =========================
+   RESET
+========================= */
+
+* {
+
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+}
+
+body {
+
+    background: var(--cream);
+    color: var(--text);
+
+    font-family: 'DM Sans', sans-serif;
+
+}
+
+a {
+
+    text-decoration: none;
+    color: inherit;
+
+}
+
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+
+    width: 250px;
+    height: 100vh;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    background: #F3ECE3;
+
+    border-right: 1px solid var(--border);
+
+    padding: 35px 20px;
+
+    display: flex;
+    flex-direction: column;
+
+}
+
+
+.brand {
+
+    padding: 0 12px;
+    margin-bottom: 45px;
+
+}
+
+.brand h2 {
+
+    font-family: 'Playfair Display', serif;
+
+    font-size: 34px;
+    font-weight: 700;
+
+    color: var(--dark-brown);
+
+    letter-spacing: -1px;
+
+}
+
+.brand h2 span {
+
+    color: var(--soft-brown);
+
+}
+
+.brand p {
+
+    font-size: 9px;
+    letter-spacing: 2px;
+
+    color: var(--muted);
+
+    margin-top: 5px;
+
+}
+
+
+.menu-group {
+
+    margin-bottom: 30px;
+
+}
+
+
+.menu-title {
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+
+    color: var(--muted);
+
+    margin: 0 12px 12px;
+
+}
+
+
+.sidebar a {
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 13px 12px;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    color: var(--mocha);
+
+    margin-bottom: 4px;
+
+    transition: 0.3s;
+
+}
+
+
+.sidebar a:hover {
+
+    background: var(--beige);
+
+}
+
+
+.sidebar a.active {
+
+    background: var(--dark-brown);
+
+    color: var(--white);
+
+}
+
+
+.menu-icon {
+
+    width: 24px;
+
+    font-size: 18px;
+
+    text-align: center;
+
+}
+
+
+.sidebar-bottom {
+
+    margin-top: auto;
+
+    border-top: 1px solid var(--border);
+
+    padding-top: 20px;
+
+}
+
+
+.sidebar .logout {
+
+    color: #A65C55;
+
+}
+
+
+/* =========================
+   KONTEN UTAMA
+========================= */
+
+.main-content {
+
+    margin-left: 250px;
+
+    padding: 45px;
+
+    min-height: 100vh;
+
+}
+
+
+.topbar {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 35px;
+
+}
+
+
+.breadcrumb {
+
+    font-size: 11px;
+
+    letter-spacing: 1.5px;
+
+    color: var(--soft-brown);
+
+    font-weight: 600;
+
+    margin-bottom: 8px;
+
+}
+
+
+.topbar h1 {
+
+    font-family: 'Playfair Display', serif;
+
+    font-size: 38px;
+
+    color: var(--dark-brown);
+
+}
+
+
+.subtitle {
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    margin-top: 6px;
+
+}
+
+
+/* Profil admin */
+
+.admin-profile {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+
+.avatar {
+
+    width: 45px;
+    height: 45px;
+
+    border-radius: 50%;
+
+    background: var(--beige);
+
+    color: var(--dark-brown);
+
+    display: grid;
+    place-items: center;
+
+    font-family: 'Playfair Display', serif;
+
+    font-size: 20px;
+
+}
+
+
+.admin-profile small {
+
+    display: block;
+
+    color: var(--muted);
+
+    margin-top: 3px;
+
+}
+
+
+/* =========================
+   BANNER
+========================= */
+
+.welcome-banner {
+
+    min-height: 220px;
+
+    padding: 35px;
+
+    border-radius: 15px;
+
+    background: var(--dark-brown);
+
+    color: var(--white);
+
+    position: relative;
+
+    overflow: hidden;
+
+    margin-bottom: 35px;
+
+}
+
+
+.small-title {
+
+    font-size: 11px;
+
+    letter-spacing: 3px;
+
+    color: #D8BCA5;
+
+    margin-bottom: 15px;
+
+}
+
+
+.welcome-banner h2 {
+
+    font-family: 'Playfair Display', serif;
+
+    font-size: 36px;
+
+    line-height: 1.2;
+
+    font-weight: 500;
+
+}
+
+
+.welcome-banner p:last-child {
+
+    color: #E1D1C5;
+
+    font-size: 14px;
+
+    margin-top: 15px;
+
+    max-width: 400px;
+
+}
+
+
+.banner-logo {
+
+    position: absolute;
+
+    right: 60px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    font-family: 'Playfair Display', serif;
+
+    font-size: 190px;
+
+    color: rgba(255,255,255,0.07);
+
+}
+
+
+/* =========================
+   KARTU RINGKASAN
+========================= */
+
+.section-title {
+
+    font-family: 'Playfair Display', serif;
+
+    color: var(--dark-brown);
+
+    font-size: 24px;
+
+    margin-bottom: 20px;
+
+}
+
+
+.summary-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 20px;
+
+    margin-bottom: 35px;
+
+}
+
+
+.summary-card {
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+
+    padding: 22px;
+
+}
+
+
+.card-icon {
+
+    width: 40px;
+    height: 40px;
+
+    background: #F2E9DF;
+
+    color: var(--mocha);
+
+    border-radius: 8px;
+
+    display: grid;
+    place-items: center;
+
+    font-weight: 700;
+
+    margin-bottom: 18px;
+
+}
+
+
+.summary-card p {
+
+    font-size: 13px;
+
+    color: var(--muted);
+
+    margin-bottom: 7px;
+
+}
+
+
+.summary-card h2 {
+
+    color: var(--dark-brown);
+
+    font-size: 23px;
+
+    margin-bottom: 8px;
+
+}
+
+
+.summary-card small {
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+}
+
+
+/* =========================
+   PANEL DASHBOARD
+========================= */
+
+.dashboard-bottom {
+
+    display: grid;
+
+    grid-template-columns: 2fr 1fr;
+
+    gap: 20px;
+
+}
+
+
+.panel {
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+
+    padding: 25px;
+
+}
+
+
+.panel-heading {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 25px;
+
+}
+
+
+.panel-heading h3 {
+
+    color: var(--dark-brown);
+
+    font-size: 17px;
+
+}
+
+
+.panel-heading p {
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    margin-top: 5px;
+
+}
+
+
+.panel-heading a,
+.text-link {
+
+    color: var(--soft-brown);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+}
+
+
+/* =========================
+   TABEL
+========================= */
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+}
+
+
+th {
+
+    text-align: left;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    padding: 12px 8px;
+
+    background: var(--cream);
+
+}
+
+
+td {
+
+    padding: 17px 8px;
+
+    border-bottom: 1px solid var(--border);
+
+    font-size: 13px;
+
+}
+
+
+.status {
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+}
+
+
+.selesai {
+
+    background: #E4EEE5;
+
+    color: #527658;
+
+}
+
+
+.proses {
+
+    background: #F3E8D8;
+
+    color: #9C753F;
+
+}
+
+
+.pending {
+
+    background: #F3E1DF;
+
+    color: #A65C55;
+
+}
+
+
+/* =========================
+   STOK
+========================= */
+
+.stock-item {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    padding: 16px 0;
+
+    border-bottom: 1px solid var(--border);
+
+    font-size: 13px;
+
+}
+
+
+.stock-item strong {
+
+    color: #A65C55;
+
+}
+
+
+.text-link {
+
+    display: inline-block;
+
+    margin-top: 20px;
+
+}
+
+
+/* =========================
+   TOMBOL DAN FORM
+   Dipakai halaman lain juga
+========================= */
+
+.btn-primary {
+
+    background: var(--dark-brown);
+
+    color: white;
+
+    border: none;
+
+    padding: 12px 22px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    font-family: inherit;
+
+}
+
+
+.btn-primary:hover {
+
+    background: var(--mocha);
+
+}
+
+
+.btn-edit {
+
+    background: #F1E7D9;
+
+    color: var(--mocha);
+
+    padding: 7px 12px;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+
+}
+
+
+.btn-delete {
+
+    background: #F5E4E1;
+
+    color: #A65C55;
+
+    padding: 7px 12px;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+
+}
+
+
+.form-group {
+
+    margin-bottom: 20px;
+
+}
+
+
+.form-group label {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+
+    width: 100%;
+
+    padding: 13px;
+
+    border: 1px solid var(--border);
+
+    background: var(--white);
+
+    border-radius: 7px;
+
+    font-family: inherit;
+
+    outline: none;
+
+}
+
+
+.form-group input:focus {
+
+    border-color: var(--soft-brown);
+
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1000px) {
+
+    .summary-grid {
+
+        grid-template-columns: repeat(2, 1fr);
+
+    }
+
+    .dashboard-bottom {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .sidebar {
+
+        width: 180px;
+
+        padding: 25px 10px;
+
+    }
+
+    .main-content {
+
+        margin-left: 180px;
+
+        padding: 20px;
+
+    }
+
+    .summary-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .topbar h1 {
+
+        font-size: 28px;
+
+    }
+
+    .banner-logo {
+
+        display: none;
+
+    }
+
+}
