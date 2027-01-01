@@ -58,16 +58,16 @@ $totalPesanan = $orders->countDocuments([]);
 
 // ==========================================
 // 3. TOTAL PEMASUKAN
-// Hanya pesanan berstatus Selesai
+// Hanya pembayaran yang sudah diterima
 // ==========================================
 
 $totalPemasukan = 0;
 
-$pesananSelesai = $orders->find([
-    'status' => 'Selesai'
+$pesananSudahDibayar = $orders->find([
+    'payment_status' => 'Sudah Dibayar'
 ]);
 
-foreach ($pesananSelesai as $pesanan) {
+foreach ($pesananSudahDibayar as $pesanan) {
     $totalPemasukan += (float) ($pesanan['total'] ?? 0);
 }
 
@@ -288,7 +288,7 @@ function classStatus($status)
                 </h2>
 
                 <small>
-                    Pesanan berstatus selesai
+                    Pembayaran sudah diterima
                 </small>
 
             </div>

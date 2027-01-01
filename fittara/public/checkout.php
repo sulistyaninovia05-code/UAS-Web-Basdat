@@ -1,685 +1,143 @@
-
 <?php
-
-// LOAD COMPOSER SEBELUM SESSION
-require_once __DIR__ . '/../vendor/autoload.php';
-
 session_start();
 
-// CEK LOGIN
-if (!isset($_SESSION['user_id'])) {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header('Location: login.php');
     exit;
 }
 
-// KONEKSI DATABASE
 require_once __DIR__ . '/../config/database.php';
+use MongoDB\BSON\ObjectId;
+use MongoDB\BSON\UTCDateTime;
 
-$userId = new MongoDB\BSON\ObjectId($_SESSION['user_id']);
-
+$halaman = 'pesanan';
 $error = '';
-$total = 0;
+$success = '';
 
-// ==================================================
-// CEK STATUS PESANAN BERHASIL
-// ==================================================
+function e($value) {
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+}
+function rupiahPesanan($value) {
+    return 'Rp ' . number_format((float)$value, 0, ',', '.');
+}
+function tanggalPesanan($value) {
+    if ($value instanceof UTCDateTime) {
+        return $value->toDateTime()->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('d-m-Y H:i');
+    }
+    return '-';
+}
 
-$success = isset($_GET['success'])
-    && $_GET['success'] == '1'
-    && isset($_SESSION['checkout_order_id']);
+// Perbarui status pesanan dan pembayaran oleh admin.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_order') {
+    $id = trim($_POST['order_id'] ?? '');
+    $status = trim($_POST['status'] ?? '');
+    $paymentStatus = trim($_POST['payment_status'] ?? '');
 
-// ==================================================
-// AMBIL DATA KERANJANG
-// ==================================================
+    $allowedStatus = ['Menunggu Pembayaran', 'Menunggu Konfirmasi', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'];
+    $allowedPayment = ['Belum Dibayar', 'Sudah Dibayar'];
 
-$cart = $carts->findOne([
-    'user_id' => $userId
-]);
-
-$cartItems = isset($cart['items'])
-    ? array_values((array) $cart['items'])
-    : [];
-
-// ==================================================
-// LANGKAH A: MENERIMA PRODUK YANG DIPILIH
-// ==================================================
-
-if (
-    !$success &&
-    $_SERVER['REQUEST_METHOD'] === 'POST' &&
-    isset($_POST['selected'])
-) {
-
-    $selectedIndexes = array_unique(
-        array_map('intval', (array) $_POST['selected'])
-    );
-
-    $selectedItems = [];
-    $remainingItems = [];
-
-    foreach ($cartItems as $index => $item) {
-
-        if (in_array($index, $selectedIndexes, true)) {
-            $selectedItems[] = $item;
-        } else {
-            $remainingItems[] = $item;
+    if (!preg_match('/^[a-f0-9]{24}$/i', $id)) {
+        $error = 'ID pesanan tidak valid.';
+                    if (!$existing) {
+                $error = 'Pesanan tidak ditemukan.';
+            } elseif ($status === 'Dibatalkan' && $paymentStatus === 'Sudah Dibayar') {
+                $error = 'Pesanan yang dibatalkan tidak dapat ditandai sebagai pembayaran berhasil.';
+            } elseif (($existing['payment_method'] ?? '') === 'COD' && $paymentStatus === 'Sudah Dibayar' && $status !== 'Selesai') {
+                $error = 'Pembayaran COD baru dapat ditandai lunas setelah pesanan selesai/diterima.';
+            } elseif ($status === 'Selesai' && $paymentStatus !== 'Sudah Dibayar') {
+                $error = 'Selesaikan pesanan hanya setelah pembayaran diterima. Untuk COD, konfirmasi pembayaran saat barang diterima.';
+            } else {
+                $orders->updateOne(
+                    ['_id' => $orderId],
+                    ['$set' => [
+                        'status' => $status,
+                        'payment_status' => $paymentStatus,
+                        'updated_at' => new UTCDateTime()
+                    ]]  );
+                header('Location: pesanan.php?updated=1');
+                exit;
+            }
+        } catch (Throwable $ex) {
+            $error = 'Gagal memperbarui pesanan: ' . $ex->getMessage();
         }
     }
 
-    if (empty($selectedItems)) {
-        $_SESSION['cart_error'] = 'Pilih minimal satu produk untuk checkout.';
-        header('Location: keranjang.php');
-        exit;
-    }
+if (isset($_GET['updated'])) $success = 'Status pesanan berhasil diperbarui.';
 
-    $_SESSION['checkout_items'] = $selectedItems;
-    $_SESSION['checkout_remaining'] = $remainingItems;
-
-    header('Location: checkout.php');
-    exit;
-}
-
-// ==================================================
-// AMBIL PRODUK CHECKOUT DARI SESSION
-// ==================================================
-
-$checkoutItems = $_SESSION['checkout_items'] ?? [];
-$remainingItems = $_SESSION['checkout_remaining'] ?? [];
-
-if (!$success && empty($checkoutItems)) {
-    header('Location: keranjang.php');
-    exit;
-}
-
-// HITUNG TOTAL PEMBAYARAN
-if (!$success) {
-
-    foreach ($checkoutItems as $item) {
-
-        $total +=
-            (float) $item['price'] *
-            (int) $item['quantity'];
-    }
-}
-
-// ==================================================
-// LANGKAH B: PROSES PEMBUATAN PESANAN
-// ==================================================
-
-if (
-    !$success &&
-    $_SERVER['REQUEST_METHOD'] === 'POST' &&
-    isset($_POST['recipient'])
-) {
-
-    $recipient = trim($_POST['recipient'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    $address = trim($_POST['address'] ?? '');
-    $paymentMethod = $_POST['payment_method'] ?? '';
-
-    $validPayments = ['Transfer Bank', 'COD'];
-
-    $phoneDigits = preg_replace('/\D/', '', $phone);
-
-    // VALIDASI DATA
-    if (
-        $recipient === '' ||
-        $phone === '' ||
-        $address === ''
-    ) {
-
-        $error = 'Semua informasi pengiriman wajib diisi.';
-
-    } elseif (
-        strlen($phoneDigits) < 9 ||
-        strlen($phoneDigits) > 15
-    ) {
-
-        $error = 'Nomor telepon tidak valid.';
-
-    } elseif (
-        !in_array($paymentMethod, $validPayments, true)
-    ) {
-
-        $error = 'Silakan pilih metode pembayaran.';
-
-    } else {
-
-        $decrementedProducts = [];
-
-        try {
-
-            // CEK DAN KURANGI STOK PRODUK
-            foreach ($checkoutItems as $item) {
-
-                $quantity = (int) $item['quantity'];
-
-                if ($quantity < 1) {
-                    throw new Exception(
-                        'Jumlah produk tidak valid.'
-                    );
-                }
-
-                $resultStock = $products->updateOne(
-                    [
-                        '_id' => $item['product_id'],
-                        'is_active' => true,
-                        'is_deleted' => false,
-                        'stock' => [
-                            '$gte' => $quantity
-                        ]
-                    ],
-                    [
-                        '$inc' => [
-                            'stock' => -$quantity
-                        ],
-                        '$set' => [
-                            'updated_at' =>
-                                new MongoDB\BSON\UTCDateTime()
-                        ]
-                    ]
-                );
-
-                if ($resultStock->getModifiedCount() !== 1) {
-
-                    throw new Exception(
-                        'Stok produk ' .
-                        $item['name'] .
-                        ' tidak mencukupi. Silakan periksa kembali.'
-                    );
-                }
-
-                // CATAT STOK YANG SUDAH DIKURANGI
-                $decrementedProducts[] = [
-                    'product_id' => $item['product_id'],
-                    'quantity' => $quantity
-                ];
-            }
-
-            // SIAPKAN DETAIL PESANAN
-            $orderItems = [];
-
-            foreach ($checkoutItems as $item) {
-
-                $orderItems[] = [
-                    'product_id' => $item['product_id'],
-                    'name' => $item['name'],
-                    'price' => (float) $item['price'],
-                    'quantity' => (int) $item['quantity'],
-                    'size' => $item['size'],
-                    'color' => $item['color'],
-                    'image' => $item['image']
-                ];
-            }
-
-            // STATUS PESANAN
-            
-           if ($paymentMethod === 'Transfer Bank') {
-
-    $status = 'Menunggu Pembayaran';
-    $paymentStatus = 'Belum Dibayar';
-
-} else {
-
-    $status = 'Menunggu Konfirmasi';
-    $paymentStatus = 'Belum Dibayar';
-
-}
-
-            // SIMPAN PESANAN KE MONGODB
-            $resultOrder = $orders->insertOne([
-                'user_id' => $userId,
-
-                'items' => $orderItems,
-
-                'total' => $total,
-
-                'shipping_address' => [
-                    'recipient' => $recipient,
-                    'phone' => $phone,
-                    'address' => $address
-                ],
-'payment_method' => $paymentMethod,
-
-'payment_status' => $paymentStatus,
-
-'status' => $status,
-
-'created_at' => new MongoDB\BSON\UTCDateTime(),
-
-                'updated_at' =>
-                    new MongoDB\BSON\UTCDateTime()
-            ]);
-
-            // HANYA HAPUS PRODUK YANG DIPESAN
-            $carts->updateOne(
-                [
-                    'user_id' => $userId
-                ],
-                [
-                    '$set' => [
-                        'items' => $remainingItems,
-                        'updated_at' =>
-                            new MongoDB\BSON\UTCDateTime()
-                    ]
-                ]
-            );
-
-            // SIMPAN NOMOR PESANAN
-            $_SESSION['checkout_order_id'] =
-                (string) $resultOrder->getInsertedId();
-
-            // HAPUS SESSION CHECKOUT SEMENTARA
-            unset(
-                $_SESSION['checkout_items'],
-                $_SESSION['checkout_remaining']
-            );
-
-            // ARAHKAN KE HALAMAN SUKSES
-            header('Location: checkout.php?success=1');
-            exit;
-
-        } catch (Throwable $e) {
-
-            // KEMBALIKAN STOK JIKA PROSES GAGAL
-            foreach ($decrementedProducts as $decremented) {
-
-                $products->updateOne(
-                    [
-                        '_id' => $decremented['product_id']
-                    ],
-                    [
-                        '$inc' => [
-                            'stock' => $decremented['quantity']
-                        ]
-                    ]
-                );
-            }
-
-            $error = $e->getMessage();
-        }
-    }
-}
-
+$orderList = $orders->find([], ['sort' => ['created_at' => -1]])->toArray();
 ?>
+
 
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Checkout | FITTARA</title>
-
-    <link rel="stylesheet" href="css/home.css">
-    <link rel="stylesheet" href="css/checkout.css">
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manajemen Pesanan | FITTARA</title>
+<link rel="stylesheet" href="css/admin.css">
+<style>
+.order-table-wrap{overflow-x:auto}.order-table{width:100%;border-collapse:collapse}.order-table th,.order-table td{padding:13px 12px;text-align:left;border-bottom:1px solid #EDE5DB;vertical-align:top}.order-table th{background:#FAF7F2;color:#795548}.order-actions{min-width:245px}.order-actions select{width:100%;padding:9px;margin:4px 0 9px;border:1px solid #EDE5DB;border-radius:7px;background:#fff;color:#49362E}.order-actions button{padding:9px 14px;border:0;border-radius:7px;background:#4B2E24;color:#fff;cursor:pointer}.notice{padding:12px 16px;border-radius:8px;margin-bottom:16px;background:#f5eee6;color:#4B2E24}.detail{margin-top:8px;color:#795548}.detail summary{cursor:pointer}.muted{color:#8D7B70;font-size:13px}
+</style>
 </head>
-
 <body>
-
-<!-- NAVBAR -->
-
-<header class="navbar">
-
-    <a href="index.php" class="logo">
-        FITTARA<span>.</span>
-    </a>
-
-    <nav class="nav-menu">
-
-        <a href="index.php">Beranda</a>
-
-        <a href="katalog.php">Shop</a>
-
-        <a href="keranjang.php">Keranjang</a>
-
-    </nav>
-
-    <div class="nav-actions">
-
-        <span>
-            Halo,
-            <?= htmlspecialchars($_SESSION['name'] ?? 'Pelanggan') ?>
-        </span>
-
-        <a href="logout.php">Keluar</a>
-
+<?php include __DIR__ . '/sidebar.php'; ?>
+<main class="main-content">
+    <div class="topbar"><div><p class="breadcrumb">ADMIN / TRANSAKSI</p><h1>Manajemen Pesanan</h1><p class="subtitle">Lihat pesanan pelanggan dan perbarui status pesanan serta pembayaran.</p></div></div>
+    <?php if ($success): ?><div class="notice"><?= e($success) ?></div><?php endif; ?>
+    <?php if ($error !== ''): ?><div class="notice" style="color:#A65C55"><?= e($error) ?></div><?php endif; ?>
+    <div class="panel">
+        <div class="panel-heading"><div><h3>Daftar Pesanan</h3><p>Seluruh pesanan yang tersimpan di MongoDB.</p></div></div>
+        <div class="order-table-wrap"><table class="order-table">
+            <thead><tr><th>No.</th><th>ID Pesanan</th><th>Pelanggan</th><th>Tanggal</th><th>Total</th><th>Metode</th><th>Status Pesanan</th><th>Status Pembayaran</th><th>Perbarui</th></tr></thead>
+            <tbody>
+            <?php if (!$orderList): ?>
+                <tr><td colspan="9" style="text-align:center;padding:25px">Belum ada pesanan pelanggan.</td></tr>
+            <?php else: foreach ($orderList as $i => $order):
+                $oid = (string)$order['_id'];
+                $orderStatus = $order['status'] ?? 'Menunggu Konfirmasi';
+                $payStatus = $order['payment_status'] ?? 'Belum Dibayar';
+                $method = $order['payment_method'] ?? '-';
+                $recipient = $order['shipping_address']['recipient'] ?? 'Pelanggan';
+            ?>
+            <tr>
+                    <td><?= $i + 1 ?></td>
+                    <td>#<?= e(substr($oid, -8)) ?>
+                        <details class="detail"><summary>Detail</summary>
+                            <div class="muted">Penerima: <?= e($recipient) ?><br>Telepon: <?= e($order['shipping_address']['phone'] ?? '-') ?><br>Alamat: <?= e($order['shipping_address']['address'] ?? '-') ?></div>
+                            <?php if (!empty($order['items'])): ?><ul><?php foreach ($order['items'] as $item): ?><li><?= e($item['name'] ?? 'Produk') ?> — <?= (int)($item['quantity'] ?? 1) ?> pcs (<?= e($item['size'] ?? '-') ?> / <?= e($item['color'] ?? '-') ?>)</li><?php endforeach; ?></ul><?php endif; ?>
+                        </details>
+                    </td>
+                    <td><?= e($recipient) ?></td>
+                    <td><?= e(tanggalPesanan($order['created_at'] ?? null)) ?></td>
+                    <td><?= rupiahPesanan($order['total'] ?? 0) ?></td>
+                    <td><?= e($method) ?></td>
+                    <td><?= e($orderStatus) ?></td>
+                    <td><?= e($payStatus) ?></td>
+                    <td class="order-actions">
+                        <form method="POST">
+                            <input type="hidden" name="action" value="update_order">
+                            <input type="hidden" name="order_id" value="<?= e($oid) ?>">
+                            <label class="muted">Status pesanan</label>
+                            <select name="status">
+                                <?php foreach (['Menunggu Pembayaran','Menunggu Konfirmasi','Diproses','Dikirim','Selesai','Dibatalkan'] as $s): ?>
+                                    <option value="<?= e($s) ?>" <?= $orderStatus === $s ? 'selected' : '' ?>><?= e($s) ?></option>
+                                <?php endforeach; ?>
+                            </select> <label class="muted">Status pembayaran</label>
+                            <select name="payment_status">
+                                <?php foreach (['Belum Dibayar','Sudah Dibayar'] as $p): ?>
+                                    <option value="<?= e($p) ?>" <?= $payStatus === $p ? 'selected' : '' ?>><?= e($p) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="submit">Simpan Perubahan</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; endif; ?>
+            </tbody>
+        </table></div>
     </div>
-
-</header>
-
-
-<main class="checkout-container">
-
-<?php if ($success): ?>
-
-    <!-- HALAMAN PESANAN BERHASIL -->
-
-    <div class="checkout-success">
-
-        <div class="success-icon">✓</div>
-
-        <span class="eyebrow">
-            FITTARA ORDER
-        </span>
-
-        <h1>Pesanan Berhasil!</h1>
-
-        <p>
-            Terima kasih telah berbelanja di FITTARA.
-            Pesananmu berhasil dibuat dan sedang diproses.
-        </p>
-
-        <p>
-            Harap tunggu, pesananmu akan segera dipersiapkan
-            dan dikirim ke alamat tujuan.
-        </p>
-
-        <p class="order-number">
-
-            Nomor Pesanan:
-
-            <?= htmlspecialchars(
-                $_SESSION['checkout_order_id']
-            ) ?>
-
-        </p>
-
-        <a href="katalog.php" class="checkout-submit">
-            Kembali Belanja
-        </a>
-
-    </div>
-
-<?php else: ?>
-
-    <!-- JUDUL CHECKOUT -->
-
-    <div class="checkout-heading">
-
-        <span class="eyebrow">
-            COMPLETE YOUR ORDER
-        </span>
-
-        <h1>Checkout</h1>
-
-        <p>
-            Lengkapi informasi pengiriman dan pembayaranmu.
-        </p>
-
-    </div>
-
-
-    <!-- PESAN ERROR -->
-
-    <?php if ($error !== ''): ?>
-
-        <div class="checkout-error">
-
-            <?= htmlspecialchars($error) ?>
-
-        </div>
-
-    <?php endif; ?>
-
-
-    <form method="POST" class="checkout-layout">
-
-        <div class="checkout-form">
-
-            <!-- INFORMASI PENGIRIMAN -->
-
-            <section class="checkout-card">
-
-                <h2>Informasi Pengiriman</h2>
-
-                <label for="recipient">
-                    Nama Penerima
-                </label>
-
-                <input
-                    type="text"
-                    id="recipient"
-                    name="recipient"
-                    value="<?= htmlspecialchars(
-                        $_POST['recipient'] ??
-                        $_SESSION['name'] ??
-                        ''
-                    ) ?>"
-                    required
-                >
-
-                <label for="phone">
-                    Nomor Telepon
-                </label>
-
-                <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="Contoh: 081234567890"
-                    value="<?= htmlspecialchars(
-                        $_POST['phone'] ?? ''
-                    ) ?>"
-                    required
-                >
-
-                <label for="address">
-                    Alamat Lengkap
-                </label>
-
-                <textarea
-                    id="address"
-                    name="address"
-                    rows="4"
-                    placeholder="Nama jalan, nomor rumah, kelurahan, kecamatan, kota..."
-                    required
-                ><?= htmlspecialchars(
-                    $_POST['address'] ?? ''
-                ) ?></textarea>
-
-            </section>
-
-
-            <!-- METODE PEMBAYARAN -->
-
-            <section class="checkout-card">
-
-                <h2>Metode Pembayaran</h2>
-
-                <label class="payment-option">
-
-                    <input
-                        type="radio"
-                        name="payment_method"
-                        value="Transfer Bank"
-                        <?= (
-                            $_POST['payment_method'] ?? ''
-                        ) === 'Transfer Bank' ? 'checked' : '' ?>
-                        required
-                    >
-
-                    <span>
-
-                        <strong>Transfer Bank</strong>
-
-                        <small>
-                            Transfer melalui rekening bank.
-                        </small>
-
-                    </span>
-
-                </label>
-
-
-                <label class="payment-option">
-
-                    <input
-                        type="radio"
-                        name="payment_method"
-                        value="COD"
-                        <?= (
-                            $_POST['payment_method'] ?? ''
-                        ) === 'COD' ? 'checked' : '' ?>
-                    >
-
-                    <span>
-
-                        <strong>
-                            Cash on Delivery (COD)
-                        </strong>
-
-                        <small>
-                            Bayar ketika pesanan diterima.
-                        </small>
-
-                    </span>
-
-                </label>
-
-            </section>
-
-        </div>
-
-
-        <!-- RINGKASAN PESANAN -->
-
-        <aside class="checkout-summary">
-
-            <h2>Ringkasan Pesanan</h2>
-
-            <?php foreach ($checkoutItems as $item): ?>
-
-                <?php
-
-                $imageName = basename(
-                    $item['image'] ?? ''
-                );
-
-                $imagePath = __DIR__ .
-                    '/images/' .
-                    $imageName;
-
-                $itemPrice = (float) $item['price'];
-
-                $itemQuantity = (int) $item['quantity'];
-
-                $subtotal = $itemPrice * $itemQuantity;
-
-                ?>
-
-                <div class="checkout-product">
-
-                    <div class="checkout-product-image">
-
-                        <?php if (
-                            $imageName !== '' &&
-                            is_file($imagePath)
-                        ): ?>
-
-                            <img
-                                src="images/<?= htmlspecialchars(
-                                    $imageName
-                                ) ?>"
-                                alt="<?= htmlspecialchars(
-                                    $item['name']
-                                ) ?>"
-                            >
-
-                        <?php else: ?>
-
-                            <div class="image-placeholder">
-                                FITTARA
-                            </div>
-
-                        <?php endif; ?>
-
-                    </div>
-
-
-                    <div class="checkout-product-info">
-
-                        <strong>
-                            <?= htmlspecialchars($item['name']) ?>
-                        </strong>
-
-                        <small>
-                            Ukuran:
-                            <?= htmlspecialchars($item['size']) ?>
-                        </small>
-
-                        <small>
-                            Warna:
-                            <?= htmlspecialchars($item['color']) ?>
-                        </small>
-
-                        <small>
-                            Jumlah: <?= $itemQuantity ?>
-                        </small>
-
-                    </div>
-
-
-                    <span>
-                        Rp <?= number_format(
-                            $subtotal,
-                            0,
-                            ',',
-                            '.'
-                        ) ?>
-                    </span>
-
-                </div>
-
-            <?php endforeach; ?>
-
-
-            <!-- TOTAL PEMBAYARAN -->
-
-            <div class="checkout-total">
-
-                <span>Total Pembayaran</span>
-
-                <strong>
-                    Rp <?= number_format(
-                        $total,
-                        0,
-                        ',',
-                        '.'
-                    ) ?>
-                </strong>
-
-            </div>
-
-
-            <button
-                type="submit"
-                class="checkout-submit"
-            >
-                Buat Pesanan
-            </button>
-
-
-            <a
-                href="keranjang.php"
-                class="checkout-back"
-            >
-                ← Kembali ke Keranjang
-            </a>
-
-        </aside>
-
-    </form>
-
-<?php endif; ?>
-
 </main>
-
 </body>
-
 </html>
+
+
