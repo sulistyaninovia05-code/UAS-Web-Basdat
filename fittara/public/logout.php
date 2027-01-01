@@ -3,11 +3,15 @@
 
 session_start();
 
+// Menghapus seluruh data session
 $_SESSION = [];
 
+// Menghapus session
 session_destroy();
 
-header('Location: login.php');
+// Kembali ke halaman utama
+header("Location: index.php");
 exit;
 
 ?>
+

@@ -29,8 +29,10 @@ $categoryList = $categories->find([
 </head>
 <body>
 
+
 <!-- NAVBAR -->
 <header class="navbar">
+
     <a href="index.php" class="logo">FITTARA<span>.</span></a>
 
     <nav class="nav-menu">
@@ -40,43 +42,50 @@ $categoryList = $categories->find([
         <a href="#tentang">Tentang Kami</a>
     </nav>
 
-   <div class="nav-actions">
+    <div class="nav-actions">
 
-    <?php if (isset($_SESSION['user_id'])): ?>
+        <?php if (isset($_SESSION['user_id'])): ?>
 
-        <span>
-            Halo, <?= htmlspecialchars($_SESSION['name']) ?>
-        </span>
+            <span class="user-greeting">
+                Halo, <?= htmlspecialchars($_SESSION['name'] ?? 'Pengguna') ?>
+            </span>
 
-        <?php if ($_SESSION['role'] === 'admin'): ?>
+            <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
 
-            <a href="admin/dashboard.php">
-                Dashboard Admin
+                <a href="admin/dashboard.php" class="btn-primary">
+                    Dashboard Admin
+                </a>
+
+            <?php else: ?>
+
+                <a href="katalog.php">Katalog</a>
+
+                <a href="keranjang.php" class="cart-icon">
+                    ♡
+                </a>
+
+            <?php endif; ?>
+
+            <a href="logout.php" class="btn-logout">
+                Keluar
             </a>
 
         <?php else: ?>
 
-            <a href="katalog.php">
-                Katalog
+            <a href="login.php" class="btn-login">
+                Masuk
             </a>
 
-            <a href="keranjang.php" class="cart-icon">
-                ♡
+            <a href="register.php" class="btn-register">
+                Daftar
             </a>
 
         <?php endif; ?>
 
-        <a href="logout.php">Keluar</a>
+    </div>
 
-    <?php else: ?>
-
-        <a href="login.php">Masuk</a>
-        <a href="register.php">Daftar</a>
-
-    <?php endif; ?>
-
-</div>
 </header>
+
 
 <!-- HERO SECTION -->
 <section class="hero">
