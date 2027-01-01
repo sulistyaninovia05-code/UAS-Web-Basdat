@@ -22,20 +22,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $name = trim($_POST['name'] ?? '');
     $categoryId = trim($_POST['category_id'] ?? '');
-    $price = (float) ($_POST['price'] ?? 0);
-    $stock = (int) ($_POST['stock'] ?? 0);
+
+    $priceInput = $_POST['price'] ?? '';
+    $stockInput = $_POST['stock'] ?? '';
+
     $description = trim($_POST['description'] ?? '');
 
-    $sizes = array_filter(array_map('trim', explode(',', $_POST['sizes'] ?? 'S, M, L, XL')));
-    $colors = array_filter(array_map('trim', explode(',', $_POST['colors'] ?? 'Cream, Black, Brown')));
+    $sizes = array_filter(array_map(
+        'trim',
+        explode(',', $_POST['sizes'] ?? 'S, M, L, XL')
+    ));
+
+    $colors = array_filter(array_map(
+        'trim',
+        explode(',', $_POST['colors'] ?? 'Cream, Black, Brown')
+    ));
 
     if ($name === '' || $description === '' || $categoryId === '') {
+
         $error = 'Semua kolom wajib diisi.';
-    } elseif ($price <= 0 || $stock < 0) {
-        $error = 'Harga harus lebih dari 0 dan stok tidak boleh negatif.';
+
+    } elseif (
+        filter_var($priceInput, FILTER_VALIDATE_INT) === false ||
+        (int)$priceInput <= 0
+    ) {
+
+        $error = 'Harga harus berupa angka bulat lebih dari 0.';
+
+    } elseif (
+        filter_var($stockInput, FILTER_VALIDATE_INT) === false ||
+        (int)$stockInput < 0
+    ) {
+
+        $error = 'Stok harus berupa angka bulat dan tidak boleh negatif.';
+
     } elseif (!preg_match('/^[a-f0-9]{24}$/i', $categoryId)) {
+
         $error = 'Kategori tidak valid.';
+
     } else {
+
+        $price = (int)$priceInput;
+        $stock = (int)$stockInput;
 
         $category = $categories->findOne([
             '_id' => new MongoDB\BSON\ObjectId($categoryId),

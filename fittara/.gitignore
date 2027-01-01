@@ -1,0 +1,18 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+
+# Operating System
+.DS_Store
+Thumbs.db

@@ -98,7 +98,8 @@ function rupiah($angka)
 
             </div>
 
-            <table>
+            <div class="table-responsive">
+    <table>
 
                 <thead>
                     <tr>
